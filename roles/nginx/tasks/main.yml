@@ -1,0 +1,6 @@
+---
+- name: configure ssl
+  ansible.builtin.import_tasks: ssl.yml
+
+- name: configure nginx
+  ansible.builtin.import_tasks: nginx.yml

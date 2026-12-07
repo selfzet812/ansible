@@ -1,0 +1,15 @@
+---
+POSTGRES_DB: flowboard
+POSTGRES_USER: postgres
+POSTGRES_PASSWORD: "{{ valut_db_password }}"
+app_name: flowboard
+app_user: flowboard
+app_dir: /opt/flowboard
+app_repo: https://github.com/selfzet812/testdjng.git
+app_branch: main
+uwsgi_socket: /run/flowboard/flowboard.sock
+django_secret_key: "{{ vault_django_secret_key }}"
+nginx_ssl_dir: /etc/nginx/ssl
+nginx_ssl_cert: /etc/nginx/ssl/flowboard.crt
+nginx_ssl_key: /etc/nginx/ssl/flowboard.key
+

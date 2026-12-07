@@ -1,0 +1,95 @@
+---
+- name: Install system pacages
+  ansible.builtin.apt:
+    name:
+      - git
+      - python3-venv
+      - python3-pip
+      - python3-dev
+      - build-essential
+      - libpcre3-dev
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: create user app
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: app dir
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: www-data
+    mode: "0755"
+- name: Configure django app
+  block:
+    - name: Git clone
+      become: true
+      become_user: "{{ app_user }}"
+      ansible.builtin.git:
+        repo: "{{ app_repo }}"
+        dest: "{{ app_dir }}"
+        version: "{{ app_branch }}"
+        force: true
+
+    - name: Install python libs in venv
+      become: true
+      become_user: "{{ app_user }}"
+      ansible.builtin.pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ app_dir }}/venv"
+        virtualenv_command: python3 -m venv
+
+    - name: install uwsgi
+      become: true
+      become_user: "{{ app_user }}"
+      ansible.builtin.pip:
+        name: uwsgi
+        virtualenv: "{{ app_dir }}/venv"
+
+    - name: copy .env djng
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ app_dir }}/.env"
+        owner: "{{ app_user }}"
+        group: www-data
+        mode: "0640"
+    #  no_log: true
+    - name: service uwsgi
+      ansible.builtin.template:
+        src: app.service.j2
+        dest: "/etc/systemd/system/{{ app_name }}.service"
+        owner: root
+        group: root
+        mode: "0664"
+  notify: Restart app
+
+- name: migrations
+  become: true
+  become_user: "{{ app_user }}"
+  ansible.builtin.command: "{{ app_dir }}/venv/bin/python manage.py migrate --noinput"
+  args:
+    chdir: "{{ app_dir }}"
+  register: migrate_out
+  changed_when: "'No migrations to apply.' not in migrate_out.stdout"
+
+- name: static
+  become: true
+  become_user: "{{ app_user }}"
+  ansible.builtin.command: "{{ app_dir }}/venv/bin/python manage.py collectstatic --noinput"
+  args:
+    chdir: "{{ app_dir }}"
+  register: static_out
+  changed_when: "'0 static files copied' not in static_out.stdout"
+
+- name: check service
+  ansible.builtin.systemd:
+    name: "{{ app_name }}"
+    state: started
+    enabled: true
+    daemon_reload: true

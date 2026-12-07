@@ -1,0 +1,24 @@
+server {
+    listen 80;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name _;
+
+    ssl_certificate {{ nginx_ssl_cert }};
+    ssl_certificate_key {{ nginx_ssl_key }};
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location /static/ {
+        alias {{ app_dir }}/staticfiles/;
+    }
+
+    location / {
+        include uwsgi_params;
+        uwsgi_pass unix:{{ uwsgi_socket }};
+        uwsgi_param HTTP_X_FORWARDED_PROTO https;
+    }
+}

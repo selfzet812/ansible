@@ -1,0 +1,30 @@
+---
+- name: install postgres acl and python-drivers
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - acl
+      - python3-psycopg2
+- name: Enable n start pgsql
+  ansible.builtin.systemd:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Create PostgreSQL user
+  become: true
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: "{{ POSTGRES_USER }}"
+    password: "{{ POSTGRES_PASSWORD }}"
+    state: present
+#  no_log: true
+
+- name: Create PostgreSQL database
+  become: true
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: "{{ POSTGRES_DB }}"
+    owner: "{{ POSTGRES_USER }}"
+    state: present

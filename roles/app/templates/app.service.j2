@@ -1,0 +1,23 @@
+[Unit]
+Description={{ app_name }} uWSGI service
+After=network.target postgresql.service
+
+[Service]
+User={{ app_user }}
+Group=www-data
+WorkingDirectory={{ app_dir }}
+RuntimeDirectory={{ app_name }}
+RuntimeDirectoryMode=0755
+ExecStart={{ app_dir }}/venv/bin/uwsgi \
+    --chdir={{ app_dir }} \
+    --module=config.wsgi:application \
+    --master \
+    --processes=2 \
+    --socket={{ uwsgi_socket }} \
+    --chmod-socket=660 \
+    --vacuum \
+    --die-on-term
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

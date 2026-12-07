@@ -1,0 +1,8 @@
+---
+- name: Install PostgreSQL
+  hosts: all
+  become: true
+  roles:
+    - db
+    - app
+    - nginx
