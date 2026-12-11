@@ -1,2 +1,6 @@
 ---
 # handlers file for roles/db
+- name: Restart postgresql
+  ansible.builtin.systemd:
+    name: postgresql
+    state: restarted

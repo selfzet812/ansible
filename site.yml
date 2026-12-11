@@ -1,8 +1,14 @@
 ---
 - name: Install PostgreSQL
-  hosts: all
+  hosts: db
   become: true
   roles:
     - db
+
+- name: Install app n nginx
+  hosts: app
+  become: true
+  roles:
     - app
     - nginx
+    

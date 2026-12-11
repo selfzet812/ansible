@@ -1,11 +1,26 @@
 ---
-- name: install postgres acl and python-drivers
+- name: Make ebs fs
+  community.general.filesystem:
+    fstype: ext4
+    dev: /dev/nvme1n1
+
+- name: Mount ebs
+  ansible.posix.mount:
+
+    path: /var/lib/postgresql
+    src: /dev/nvme1n1
+    fstype: ext4
+    state: mounted
+
+- name: Install postgres acl and python-drivers
   ansible.builtin.apt:
+    update_cache: true
     name:
       - postgresql
       - postgresql-contrib
       - acl
       - python3-psycopg2
+
 - name: Enable n start pgsql
   ansible.builtin.systemd:
     name: postgresql
@@ -19,7 +34,7 @@
     name: "{{ POSTGRES_USER }}"
     password: "{{ POSTGRES_PASSWORD }}"
     state: present
-#  no_log: true
+  no_log: true
 
 - name: Create PostgreSQL database
   become: true
@@ -28,3 +43,16 @@
     name: "{{ POSTGRES_DB }}"
     owner: "{{ POSTGRES_USER }}"
     state: present
+
+- name: Listen on all interfaces
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/postgresql.conf
+    regexp: '^#?listen_addresses\s*='
+    line: "listen_addresses = '*'"
+  notify: Restart postgresql
+
+- name: Allow connection from Django EC2
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/pg_hba.conf
+    line: "host {{ POSTGRES_DB }} {{ POSTGRES_USER }} {{ django_private_ip }}/32 scram-sha-256"
+  notify: Restart postgresql
