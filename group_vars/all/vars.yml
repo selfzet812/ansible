@@ -5,7 +5,7 @@ POSTGRES_PASSWORD: "{{ valut_db_password }}"
 app_name: flowboard
 app_user: flowboard
 app_dir: /opt/flowboard
-app_repo: https://github.com/selfzet812/testdjng.git
+app_repo: https://github.com/selfzet812/flowboard.git
 app_branch: main
 uwsgi_socket: /run/flowboard/flowboard.sock
 django_secret_key: "{{ vault_django_secret_key }}"

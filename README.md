@@ -77,7 +77,7 @@ flowchart LR
 
 ## Prerequisites
 
-1. **Provisioned AWS Infrastructure:** Target EC2 instances and EBS volume deployed via [`terraform-lab02`](https://github.com/selfzet812/terraform-lab02) in a sibling `../terraform/app` directory.
+1. **Provisioned AWS Infrastructure:** Target EC2 instances and EBS volume deployed via [`aws-terraform-infra`](https://github.com/selfzet812/aws-terraform-infra) in a sibling `../terraform/app` directory.
 2. **Control Node Tools:** `ansible-core >= 2.15`, `terraform`, Python 3, and Ansible collections `community.general`, `community.postgresql`, and `ansible.posix`:
    ```bash
    ansible-galaxy collection install community.general community.postgresql ansible.posix
